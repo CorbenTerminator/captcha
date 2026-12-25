@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Символы в движении</title>
+  <style>
+    * {box-sizing:border-box}
+    body {margin:0; background:#f4f0e9; color:#332e2a; font:1rem/1.45 system-ui,sans-serif}
+    main {width:min(100% - 2rem,30rem); margin:clamp(1rem,5vh,3rem) auto}
+    h1 {font-size:clamp(1.6rem,6vw,2.1rem); line-height:1.15; margin:0}
+    p {margin:.5rem 0 1rem}
+    .screen {background:#f4f0e9; overflow:hidden; border-radius:1rem}
+    canvas {display:block; width:100%; image-rendering:pixelated}
+    .controls {display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.45rem .8rem; border-top:1px solid #c6baae}
+    button, a {font:inherit; color:inherit}
+    button {cursor:pointer; min-height:44px}
+    .plain {border:0; background:transparent; color:#594b40; text-decoration:underline; text-underline-offset:.2em}
+    .picks {display:flex; gap:.4rem; align-items:center; margin:1rem 0 .65rem}
+    .slot {width:2.8rem; height:2.8rem; display:grid; place-items:center; border:1px dashed #857669; border-radius:.6rem; color:#67594e}
+    .slot img {width:2rem;height:2rem}
+    #choices {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.45rem}
+    #choices button {display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:.3rem; padding:.45rem .2rem; background:#fffdf9; border:1px solid #857669; border-radius:.55rem}
+    #choices img {width:1.7rem;height:1.7rem}
+    button:disabled {opacity:.55;cursor:default}
+    button:focus-visible,a:focus-visible {outline:3px solid #684725; outline-offset:2px}
+    [hidden] {display:none!important}
+    #result {font-weight:600;margin:.8rem 0}
+  </style>
+</head>
+<body>
+  <main data-id="{{.ID}}">
+    <h1>Какие символы появились?</h1>
+    {{if .Wait}}
+    <section data-wait="{{.Wait}}">
+      <p>Три попытки использованы. До нового задания <strong id="seconds">{{.Wait}}</strong> сек.</p>
+      <a href="/sequence">Проверить ещё раз</a>
+    </section>
+    {{else}}
+    {{if lt .Remaining 3}}<p role="status">Предыдущий ответ неверный. Попыток осталось: <strong>{{.Remaining}}</strong>.</p>{{end}}
+    <p>Посмотри ролик и нажми три символа по порядку. Можно выбирать во время просмотра.</p>
+    <div class="screen">
+      <canvas width="112" height="82" aria-label="Ролик с тремя символами в движущихся точках"></canvas>
+      <div class="controls"><button id="play" class="plain" disabled>Смотреть</button><span id="position"></span></div>
+    </div>
+    <img id="sheet" alt="" src="{{.Sheet}}" hidden>
+    <div class="picks" aria-label="Твой ответ">
+      <span class="slot">1</span><span class="slot">2</span><span class="slot">3</span>
+      <button id="undo" class="plain" hidden>Убрать последний</button>
+    </div>
+    <div id="choices" role="group" aria-label="Символы">
+      {{range .Choices}}<button value="{{.ID}}" disabled><img src="{{.Icon}}" alt=""><span>{{.Label}}</span></button>{{end}}
+    </div>
+    <p id="result" role="status"></p>
+    <button id="retry" class="plain" hidden>Отправить ещё раз</button>
+    <a id="next" href="/sequence" hidden>Новое задание</a>
+    {{end}}
+    <noscript>Для просмотра включи JavaScript.</noscript>
+  </main>
+  <script src="/static/sequence.js" defer></script>
+</body></html>
